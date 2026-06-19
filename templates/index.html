@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 Smart Task Tracker</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Boxicons for Modern Icons -->
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <!-- Custom CSS styling -->
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <!-- Chart.js for beautiful analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Canvas Confetti for Streak Celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+    <!-- Background glowing gradients -->
+    <div class="glow-bg">
+        <div class="glow-circle glow-1"></div>
+        <div class="glow-circle glow-2"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <i class="bx bx-brain brand-icon"></i>
+                <div class="brand-text">
+                    <h1>Smart Tracker</h1>
+                    <span>Task Management</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-menu">
+                <a href="#" class="menu-item active" id="nav-dashboard" onclick="switchTab('dashboard')">
+                    <i class="bx bxs-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="menu-item" id="nav-analytics" onclick="switchTab('analytics')">
+                    <i class="bx bxs-bar-chart-alt-2"></i>
+                    <span>Analytics</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-form-container">
+                <h3>📝 Add New Goal</h3>
+                <form id="new-goal-form" onsubmit="handleNewGoal(event)">
+                    <div class="form-group">
+                        <label for="goal-title">Goal Title</label>
+                        <input type="text" id="goal-title" placeholder="What's your goal?" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="goal-priority">Priority</label>
+                        <select id="goal-priority">
+                            <option value="High">High</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="goal-due-date">Due Date</label>
+                        <input type="date" id="goal-due-date" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="bx bx-plus"></i> Add Goal
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header / Topbar -->
+            <header class="topbar">
+                <div class="page-title">
+                    <h2 id="current-tab-title">🚀 Goals Dashboard</h2>
+                    <p id="current-tab-subtitle">Your all-in-one personal goal and task manager</p>
+                </div>
+                <div class="topbar-stats">
+                    <div class="stat-badge" id="streak-badge" style="display: none;">
+                        <i class="bx bxs-hot streak-icon"></i>
+                        <div>
+                            <span class="stat-label">Daily Streak</span>
+                            <span class="stat-value" id="streak-count">0 Days</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <section id="view-dashboard" class="content-view active">
+                <!-- Pending Goals Section -->
+                <div class="section-container">
+                    <h3 class="section-title"><i class="bx bx-time-five"></i> Pending Goals</h3>
+                    <div class="goals-grid" id="pending-goals-list">
+                        <!-- Goal cards will render here dynamically -->
+                    </div>
+                </div>
+
+                <!-- Completed Goals Section -->
+                <div class="section-container">
+                    <h3 class="section-title"><i class="bx bx-check-circle"></i> Completed Goals</h3>
+                    <div class="goals-grid" id="completed-goals-list">
+                        <!-- Completed goal cards will render here dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analytics View -->
+            <section id="view-analytics" class="content-view">
+                <!-- Summary Metrics -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-icon total-icon">
+                            <i class="bx bx-list-ul"></i>
+                        </div>
+                        <div class="metric-details">
+                            <span class="metric-label">Total Goals</span>
+                            <h3 class="metric-value" id="metric-total">0</h3>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon complete-icon">
+                            <i class="bx bx-check-double"></i>
+                        </div>
+                        <div class="metric-details">
+                            <span class="metric-label">Completed</span>
+                            <h3 class="metric-value" id="metric-completed">0</h3>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon pending-icon">
+                            <i class="bx bx-time"></i>
+                        </div>
+                        <div class="metric-details">
+                            <span class="metric-label">Pending</span>
+                            <h3 class="metric-value" id="metric-pending">0</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Layout -->
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>Priority Distribution</h3>
+                        <div class="chart-container">
+                            <canvas id="priority-chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Productivity Over Time</h3>
+                        <div class="chart-container">
+                            <canvas id="productivity-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast-notification" class="toast">
+        <i class="bx bx-info-circle toast-icon"></i>
+        <span id="toast-message">Notification message</span>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
